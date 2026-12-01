@@ -1,9 +1,11 @@
+import logging
 import re
 
 import matplotlib.pyplot as plt
 import pandas as pd
 import pytest
 from IPython.display import SVG
+from matplotlib import font_manager
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
@@ -122,3 +124,17 @@ def test_likert_plot_figure_empty_text(sample_data):
             assert "%" in text and "(" not in text
         else:
             assert "%" in text and "(" in text
+
+
+def test_likert_plot_figure_logs_no_font_warnings(caplog):
+    data = pd.DataFrame({"Disagree": [4, 10], "Neutral": [6, 10], "Agree": [50, 30]}, index=["Likes Cat", "Likes Dog"])
+    # matplotlib warns about a font only on its first lookup
+    font_manager.fontManager._findfont_cached.cache_clear()
+    with caplog.at_level(logging.WARNING, logger="matplotlib.font_manager"):
+        fig = likert_plot_figure(data)
+        fig.canvas.draw()
+
+    labels = [text.get_text() for text in fig.axes[0].texts]
+    assert any("(" in label for label in labels) and any("(" not in label for label in labels)
+    assert len(fig.axes) == 2
+    assert [record.getMessage() for record in caplog.records if record.name == "matplotlib.font_manager"] == []

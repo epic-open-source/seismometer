@@ -132,7 +132,6 @@ def likert_plot_figure(
                     va="center",
                     fontsize=10,
                     color=text_colors[i],
-                    fontweight="light",
                 )
             elif width >= 5:
                 ax.text(
@@ -143,7 +142,6 @@ def likert_plot_figure(
                     va="center",
                     fontsize=10,
                     color=text_colors[i],
-                    fontweight="light",
                 )
     ax.set_yticks(range(len(df.index)))
     ax.set_yticklabels(_wrap_labels(df.index), fontsize=12)
@@ -190,7 +188,6 @@ def _plot_counts(df: pd.DataFrame, ax_count: matplotlib.axes.Axes, border: int =
             va="center",
             fontsize=12,
             color="#262e34",
-            fontweight="light",
         )
     ax_count.set_yticks(range(len(df.index)))
     ax_count.set_yticklabels(_wrap_labels(df.index), fontsize=12)
