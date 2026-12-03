@@ -89,6 +89,22 @@ class TestProfile:
         pd.testing.assert_frame_equal(df, before)
         assert "df_index" in profile.variables
 
+    @pytest.mark.parametrize(
+        "columns, expected",
+        [
+            (["a", "a"], ["a", "a (2)"]),
+            ([1, "1"], ["1", "1 (2)"]),
+            (["index", "df_index"], ["df_index", "df_index (2)"]),
+            (["a", "a", "a (2)"], ["a", "a (3)", "a (2)"]),
+        ],
+    )
+    def test_repeated_column_names_are_numbered(self, columns, expected):
+        df = pd.DataFrame([range(len(columns))], columns=columns)
+        profile = undertest.profile_dataframe(df)
+        assert list(profile.variables) == expected
+        assert [profile.variables[name]["mean"] for name in expected] == list(range(len(columns)))
+        assert profile.table["n_var"] == len(columns)
+
     def test_empty_frame_alert(self):
         profile = undertest.profile_dataframe(pd.DataFrame({"a": pd.Series([], dtype=float)}))
         # an empty column has no type, so it is also unsupported

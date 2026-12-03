@@ -24,7 +24,6 @@ module = [
     "sklearn.*",
     "scipy.*",
     "seaborn.*",
-    "ydata_profiling.*",
 ]
 ignore_missing_imports = true
 

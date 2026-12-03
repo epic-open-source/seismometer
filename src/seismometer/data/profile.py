@@ -79,7 +79,8 @@ def profile_dataframe(dataframe: pd.DataFrame, title: str = "Profiling Report") 
     Parameters
     ----------
     dataframe : pd.DataFrame
-        The data to profile; it is not modified.
+        The data to profile; it is not modified. Repeated column names, including ones that match once converted to
+        strings, are numbered, such as ``a (2)``.
     title : str, optional
         The title of the profile, by default "Profiling Report".
 
@@ -90,7 +91,7 @@ def profile_dataframe(dataframe: pd.DataFrame, title: str = "Profiling Report") 
     """
     started = datetime.now()
     dataframe = dataframe.copy(deep=False)
-    dataframe.columns = dataframe.columns.map(lambda col: "df_index" if col == "index" else str(col))
+    dataframe.columns = _unique_names(dataframe.columns.map(lambda col: "df_index" if col == "index" else str(col)))
 
     variables = {col: describe_series(dataframe[col]) for col in dataframe.columns}
     table = _table_stats(dataframe, variables)
@@ -180,6 +181,23 @@ def detect_type(series: pd.Series) -> str:
     if pdt.is_datetime64_any_dtype(present) or present.map(type).isin([date, datetime]).all():
         return "DateTime"
     return "Unsupported"
+
+
+def _unique_names(names: pd.Index) -> pd.Index:
+    # Repeated names, such as columns 1 and "1", get a number so each column has its own profile.
+    if names.is_unique:
+        return names
+    taken, seen, unique = set(names), set(), []
+    for name in names:
+        if name in seen:
+            number = 2
+            while f"{name} ({number})" in taken:
+                number += 1
+            name = f"{name} ({number})"
+            taken.add(name)
+        seen.add(name)
+        unique.append(name)
+    return pd.Index(unique)
 
 
 def _all_strings(series: pd.Series) -> bool:
