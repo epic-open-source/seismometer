@@ -562,6 +562,31 @@ class TestSeismogramLoadData:
         assert sg.cohort_hierarchy_combinations == {}
         Seismogram.kill()
 
+    @pytest.mark.parametrize("index", [[3, 2, 1, 0], [10, 11, 12, 13]])
+    def test_cohorts_match_their_rows_when_predictions_keep_their_index(self, tmp_path, index):
+        config = get_test_config(tmp_path)
+        metadata_path = tmp_path / "metadata.json"
+        metadata_path.write_text('{"thresholds": [0.5]}')
+        config.metadata_path = metadata_path
+        config.cohorts = [Cohort(source="site", display_name="Site")]
+        config.features = []
+        config.events = {}
+        config.prediction_columns = ["entity", "time", "site"]
+        config.usage.load_time_filters = None
+        config.cohort_hierarchies = []
+        predictions = pd.DataFrame(
+            {"entity": [1, 2, 3, 4], "time": pd.to_datetime(["2022-01-01"] * 4), "site": ["a", "b", "a", "b"]},
+            index=index,
+        )
+        # the default loader passes predictions through; with no events or load-time filters, the index is kept
+        sg = Seismogram(config, SeismogramLoader(config))
+
+        sg.load_data(predictions=predictions)
+        cohorts, sites = sg.dataframe["Site"].tolist(), sg.dataframe["site"].tolist()
+        Seismogram.kill()
+
+        assert cohorts == sites == ["a", "b", "a", "b"]
+
     def test_load_data_does_not_reload_if_data_present(self, fake_seismo):
         sg = Seismogram()
         sg.dataframe = pd.DataFrame({"entity": [1]})
