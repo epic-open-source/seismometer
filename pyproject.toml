@@ -15,7 +15,7 @@ title_format = "{version}"
 underlines = ["-","~"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
@@ -24,7 +24,6 @@ module = [
     "sklearn.*",
     "scipy.*",
     "seaborn.*",
-    "ydata_profiling.*",
 ]
 ignore_missing_imports = true
 
