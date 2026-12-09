@@ -161,6 +161,23 @@ class TestExplorationBaseClass:
         assert "Traceback" in plot.value
         assert "Test Exception" in plot.value
 
+    def test_exception_text_is_escaped(self):
+        option_widget = ipywidgets.Checkbox(description="ClickMe")
+
+        def plot_something(*args, **kwargs):
+            raise KeyError("<Unknown>")
+
+        class ExploreFake(undertest.ExplorationWidget):
+            def __init__(self):
+                super().__init__("Fake Explorer", option_widget, plot_something)
+
+            def generate_plot_args(self) -> tuple[tuple, dict]:
+                return [], {}
+
+        plot = ExploreFake()._try_generate_plot()
+        assert "&lt;Unknown&gt;" in plot.value
+        assert "<Unknown>" not in plot.value
+
     def test_no_initial_plot_subclass(self):
         option_widget = ipywidgets.Checkbox(description="ClickMe")
         plot_function = Mock(return_value="some result")
@@ -203,6 +220,28 @@ class TestExplorationBaseClass:
         assert "some result" in stdout
         code_in_output = "test_explore.plot_something" in stdout.split("\n")[-2]
         assert code_in_output == show_code
+
+    def test_plot_code_is_escaped(self):
+        option_widget = ipywidgets.Checkbox(description="ClickMe")
+        plot_function = Mock(return_value="some result")
+        plot_function.__name__ = "plot_something"
+        plot_function.__module__ = "test_explore"
+
+        class ExploreFake(undertest.ExplorationWidget):
+            def __init__(self):
+                super().__init__("Fake Explorer", option_widget, plot_function)
+
+            def generate_plot_args(self) -> tuple[tuple, dict]:
+                return ["<Unknown>"], {}
+
+        widget = ExploreFake()
+        widget.code_output = MagicMock()
+        with patch.object(undertest, "display") as mock_display:
+            widget._on_toggle_code(True)
+
+        shown = mock_display.call_args.args[0].value
+        assert "plot_something(&#x27;&lt;Unknown&gt;&#x27;)" in shown
+        assert "<Unknown>" not in shown
 
 
 # endregion

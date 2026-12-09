@@ -172,6 +172,23 @@ class TestTemplates:
         assert gg4 == ["cohort1", prediction_col, expected_target]
         assert idx4 == ["Cohort", prediction_col, expected_target[:-6]]  # user-facing label
 
+    def test_cohort_summaries_escape_labels(self):
+        df = pd.DataFrame({"Entities": [3, 4]}, index=pd.Index(["<Unknown>", "18+"], name="Age"))
+
+        html = undertest._style_cohort_summaries(df, "Age").to_html()
+
+        assert "&lt;Unknown&gt;" in html
+        assert "<Unknown>" not in html
+
+    def test_score_target_cohort_summaries_escape_labels(self):
+        index = pd.MultiIndex.from_tuples([("<Unknown>", 0), ("18+", 1)], names=["Age", "Target"])
+        df = pd.DataFrame({"Entities": [3, 4]}, index=index)
+
+        html = undertest._style_score_target_cohort_summaries(df, ["Cohort", "Target"], "Age").to_html()
+
+        assert "&lt;Unknown&gt;" in html
+        assert "<Unknown>" not in html
+
     def test_score_levels_keep_zero_scores(self, fake_seismo):
         fake_seismo.dataframe.loc[0, "prediction"] = 0.0
 
