@@ -1,6 +1,7 @@
 import logging
 import re
 
+import matplotlib
 import matplotlib.pyplot as plt
 import pandas as pd
 import pytest
@@ -26,6 +27,16 @@ def test_likert_plot_basic(sample_data):
     assert "Likert Plot" in svg.data
     assert "Percentages of Responses" in svg.data
     assert "Counts of Each Row" not in svg.data
+
+
+def test_likert_plot_keeps_the_backend(sample_data):
+    original = matplotlib.get_backend()
+    matplotlib.use("svg")
+    try:
+        likert_plot(sample_data)
+        assert matplotlib.get_backend().lower() == "svg"
+    finally:
+        matplotlib.use(original)
 
 
 def test_likert_plot_figure_basic(sample_data):
