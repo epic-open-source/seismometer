@@ -137,7 +137,7 @@ class TestTemplates:
     def test_score_target_levels_and_index_variants(self, fake_seismo):
         thresholds = fake_seismo.thresholds
         prediction_col = "prediction"
-        expected_cut = pd.cut(fake_seismo.dataframe[prediction_col], [0] + thresholds + [1])
+        expected_cut = pd.cut(fake_seismo.dataframe[prediction_col], [0] + thresholds + [1], include_lowest=True)
 
         # by_score=False, by_target=False
         g1, gg1, idx1 = undertest._score_target_levels_and_index("cohort1", False, False)
@@ -163,7 +163,7 @@ class TestTemplates:
         # by_target=True, by_score=True
         expected_target = fake_seismo.target  # event1_Value
         g4, gg4, idx4 = undertest._score_target_levels_and_index("cohort1", True, True)
-        expected_cut2 = pd.cut(fake_seismo.dataframe[prediction_col], [0] + thresholds + [1])
+        expected_cut2 = pd.cut(fake_seismo.dataframe[prediction_col], [0] + thresholds + [1], include_lowest=True)
 
         assert g4[0] == "cohort1"
         assert isinstance(g4[1], pd.Series)
@@ -171,3 +171,11 @@ class TestTemplates:
         assert g4[2] == expected_target  # event1_Value
         assert gg4 == ["cohort1", prediction_col, expected_target]
         assert idx4 == ["Cohort", prediction_col, expected_target[:-6]]  # user-facing label
+
+    def test_score_levels_keep_zero_scores(self, fake_seismo):
+        fake_seismo.dataframe.loc[0, "prediction"] = 0.0
+
+        groups, _, _ = undertest._score_target_levels_and_index("cohort1", False, True)
+
+        assert groups[1].notna().all()
+        assert groups[1][0] == groups[1].cat.categories[0]

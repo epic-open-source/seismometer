@@ -108,7 +108,7 @@ def _score_target_levels_and_index(
     sg = Seismogram()
 
     score_bins = sg.score_bins()
-    cut_bins = pd.cut(sg.dataframe[sg.output], score_bins)
+    cut_bins = pd.cut(sg.dataframe[sg.output], score_bins, include_lowest=True)
 
     groupby_groups = [selected_attribute]
     grab_groups = [selected_attribute]
