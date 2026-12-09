@@ -45,7 +45,7 @@ Deprecations and Removals
 Misc
 ~~~~
 
-- `#37 <https://github.com/epic-open-source/seismometer/issues/37>`__, `#79 <https://github.com/epic-open-source/seismometer/issues/79>`__, `#189 <https://github.com/epic-open-source/seismometer/issues/189>`__, `#200 <https://github.com/epic-open-source/seismometer/issues/200>`__
+- `#37 <https://github.com/epic-open-source/seismometer/issues/37>`__, `#189 <https://github.com/epic-open-source/seismometer/issues/189>`__, `#196 <https://github.com/epic-open-source/seismometer/issues/196>`__, `#200 <https://github.com/epic-open-source/seismometer/issues/200>`__
 
 
 0.5.0
