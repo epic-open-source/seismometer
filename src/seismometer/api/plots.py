@@ -625,9 +625,9 @@ def _model_evaluation(
 @export
 def plot_trend_intervention_outcome() -> HTML:
     """
-    Plots two timeseries based on selectors; an outcome and then an intervention.
+    Plots two timeseries; an outcome and then an intervention.
 
-    Makes use of the cohort selectors as well intervention and outcome selectors for which data to use.
+    Uses the first configured cohort, outcome and intervention.
     Uses the configuration for comparison_time as the reference time for both plots.
     """
     sg = Seismogram()

@@ -47,7 +47,10 @@ class DictionaryItem(BaseModel):
     display_name: str = Field(default="", validate_default=True)
     """ The name to display for the item, defaults to name, currently ignored. """
     dtype: Optional[str] = None
-    """ The pandas-compatible type of data, currently ignored. """
+    """
+    The pandas-compatible type of data; the column is cast to it when the data is loaded.
+    Prediction columns of ``object`` dtype that hold strings load as Arrow-backed strings instead.
+    """
     definition: Optional[str] = None
     """ The definition of the item. """
 

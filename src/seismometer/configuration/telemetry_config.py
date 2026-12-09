@@ -9,7 +9,7 @@ class TelemetryConfig:
     stdout: bool
     """Whether we are dumping our data to standard out."""
     hostname: str
-    """Where to send data over ports. By default, otel-collector."""
+    """Where to send data over ports; required when ports are set."""
 
     def __init__(self, raw_config: dict):
         """Real in all relevant sections of the raw config from config.yml.
@@ -49,10 +49,7 @@ class TelemetryConfig:
     def _parse_to_list(self, config: dict, section_header: str) -> list[Any]:
         """If we are exporting to a list of foos, the YAML will look like:
 
-        foos:
-            a
-            b
-            c
+        foos: [a, b, c]
 
         We want to get the list of foos if it exists, and normalize a single
         `foo` into a list anyway.
