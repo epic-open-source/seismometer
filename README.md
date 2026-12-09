@@ -24,7 +24,7 @@ Install the base package with:
 
 `pip install seismometer`
 
-Seismometer supports three Python versions, currently 3.12 to 3.14. We add a new Python version about six months after its release and drop the oldest. The two newest are tested on Linux, macOS and Windows, and the oldest on Linux with the minimum supported dependencies.
+Seismometer supports three Python versions, currently 3.12 to 3.14. We add a new Python version about six months after its release and drop the oldest. The two newest are tested on Linux and Windows, the newest also on macOS, and the oldest on Linux with the minimum supported dependencies.
 
 ## Getting Help
 
