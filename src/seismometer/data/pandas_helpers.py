@@ -207,6 +207,9 @@ def _finish_windowed_event(
         filter_map = (predictions[predtime_col] < (predictions[r_ref] - max_lookback)) | (
             predictions[predtime_col] > (predictions[r_ref])
         )
+        if filter_map.any() and predictions[event_val_col].dtype == np.dtype(bool):
+            # pandas 3 can't set NA in a bool column; pandas 2 cast it to object
+            predictions[event_val_col] = predictions[event_val_col].astype(object)
         predictions.loc[filter_map, [event_val_col, event_time_col]] = pd.NA
         # Log how many event values were changed after filtering
         changed_count = filter_map.sum()
