@@ -180,10 +180,9 @@ The calibration curve is a measure of how reliable a model is in its
 predictions at a given threshold. It plots the observed rate (what
 proportion of cases at that threshold are true positives) against the
 model's predicted probability. Points above the y=x line indicate that a
-model is overconfident in its predictions (meaning that it identifies
-more positive cases than exist), and points below the y=x line indicate
-that a model is under-confident in its predictions (it identifies fewer
-positive cases than exist).
+model underestimates risk (more events occur than it predicts), and
+points below the y=x line indicate that a model overestimates risk
+(fewer events occur than it predicts).
 
 Note the following when using a calibration curve, particularly with a
 defined threshold or with sampling:
