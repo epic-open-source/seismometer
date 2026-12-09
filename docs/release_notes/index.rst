@@ -9,6 +9,45 @@ Breaking changes may occur between minor versions prior to the v1 release; after
 
 .. towncrier release notes start
 
+0.6.0
+-----
+
+Features
+~~~~~~~~
+
+- Relaxed ``censor_min_count`` lower bound from 10 to 0 to support small-n workflows such as synthetic data, debugging, and LLM feedback visualizations (e.g. Likert plots). Default remains 10. (`#182 <https://github.com/epic-open-source/seismometer/issues/182>`__)
+- Added support for pandas 3, pyarrow up to version 25 and great-tables 1.x, and for Python 3.13 and 3.14. Reduced the memory and time needed to load data by keeping string columns as Arrow-backed strings (the default ``str`` dtype on pandas 3) instead of ``object``, even where the data dictionary says ``object``, and by merging events on integer keys. Code that edits the loaded dataframe sees the new dtype: assigning a non-string value into one of these columns raises ``TypeError``. (`#194 <https://github.com/epic-open-source/seismometer/issues/194>`__)
+
+
+Bugfixes
+~~~~~~~~
+
+- Fixed prediction loading to avoid pandas SettingWithCopyWarning during datetime inference when casting time columns. (`#169 <https://github.com/epic-open-source/seismometer/issues/169>`__)
+- Cleaned up dependencies between AutomationManager, MetricTelemetryManager, and OpenTelemetryRecorder. (`#177 <https://github.com/epic-open-source/seismometer/issues/177>`__)
+- Fixed build issue with missing pkg_resources module during import (`#186 <https://github.com/epic-open-source/seismometer/issues/186>`__)
+- Fixed array handling and index alignment in cohorts, non-string value representation in filter rules, imputation row counting in pandas helpers, and pandas ``FutureWarning`` in ``add_unseen``. (`#187 <https://github.com/epic-open-source/seismometer/issues/187>`__)
+- Fixed event merges failing when the predictions and events store the same string keys with different dtypes, such as ``object`` and ``str``. Fixed cohort columns not lining up with their rows when no events were merged onto predictions that were not sorted by time, or whose index was not 0 to n-1, such as a ``predictions_frame`` passed to ``run_startup`` with its own index. Fixed cohorts from ``category`` columns counting the values that load-time filters removed, which could drop the cohort for having too many values. Fixed ``run_startup`` failing with a ``KeyError`` when a cohort in a cohort hierarchy was dropped, for example for having too many values; the hierarchy is now skipped with a warning. ``merge_windowed_event`` with ``sort=True`` no longer sorts the passed dataframes in place. Fixed the ordinal metric plots failing with a ``TypeError`` when a numeric metric value never occurs. Fixed numeric cohorts, such as age groups, putting rows with a missing value in the highest group; those rows now have no group. Depending on row order, a missing value could also drop the cohort or put other rows in the wrong group. Fixed the ordinal metric plots logging a ``findfont`` warning with matplotlib 3.11. Fixed the feature reports leaving out a column whose name repeats another's, including names that match once converted to strings, such as ``1`` and ``"1"``; repeats are now numbered, such as ``1 (2)``. (`#194 <https://github.com/epic-open-source/seismometer/issues/194>`__)
+
+
+Improved Documentation
+~~~~~~~~~~~~~~~~~~~~~~
+
+- Updated the FAQ on using seismometer without an events dataset to keep the required ``events`` section with the target. (`#73 <https://github.com/epic-open-source/seismometer/issues/73>`__)
+- Documented which Python versions seismometer supports and how they are tested. (`#194 <https://github.com/epic-open-source/seismometer/issues/194>`__)
+
+
+Deprecations and Removals
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- Replaced ydata-profiling with a built-in profiler for the feature reports (``feature_summary``, ``feature_alerts``, ``target_feature_summary`` and ``cohort_comparison_report``). The reports keep ydata-profiling's statistics, alert rules and ``alert_config.yml`` settings, work with pandas 3, and build about 3 times faster; ydata-profiling and setuptools are no longer dependencies, and ``AlertConfigProvider.parse_alert`` takes seismometer's ``Alert`` instead of ydata-profiling's. Reports already in the output directory are still reused, so delete them to see the new reports. Dropped support for Python 3.10 and 3.11; seismometer needs Python 3.12 or later. Raised the minimum versions to pandas 2.2, matplotlib 3.7.3, scikit-learn 1.3.1 and great-tables 0.13; earlier versions failed when loading data, plotting or building tables, or have no Python 3.12 packages. (`#194 <https://github.com/epic-open-source/seismometer/issues/194>`__)
+
+
+Misc
+~~~~
+
+- `#37 <https://github.com/epic-open-source/seismometer/issues/37>`__, `#79 <https://github.com/epic-open-source/seismometer/issues/79>`__, `#189 <https://github.com/epic-open-source/seismometer/issues/189>`__, `#200 <https://github.com/epic-open-source/seismometer/issues/200>`__
+
+
 0.5.0
 -----
 

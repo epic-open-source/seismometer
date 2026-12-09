@@ -1,1 +1,0 @@
-Cleaned up dependencies between AutomationManager, MetricTelemetryManager, and OpenTelemetryRecorder. 
