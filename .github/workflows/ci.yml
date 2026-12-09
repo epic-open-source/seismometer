@@ -137,6 +137,12 @@ jobs:
           - windows-latest
           - macos-latest
         otel: [true, false]  # Test with and without OpenTelemetry
+        exclude:
+          # macOS runners are often unavailable, so run one macOS job
+          - os: macos-latest
+            python-version: "3.13"
+          - os: macos-latest
+            otel: false
         include:
           - experimental: false
 
