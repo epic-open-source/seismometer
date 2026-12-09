@@ -1,0 +1,1 @@
+Updated the GitHub Actions workflows to action versions that run on Node.js 24.
