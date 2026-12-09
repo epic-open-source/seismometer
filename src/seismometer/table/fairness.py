@@ -37,20 +37,23 @@ class FairnessIcons(Enum):
 
     @classmethod
     def get_fairness_legend(cls, limit: float = 0.25, *, open: bool = True, censor_threshold: int = 10) -> str:
+        # the lower bounds are ratios of 1/(1+limit) and 1/(1+2*limit), see get_fairness_icon
+        lower, twice_lower = 1 - 1 / (1 + limit), 1 - 1 / (1 + 2 * limit)
+        good = f"Within {limit:.2%} greater or {lower:.2%} lower than the default cohort."
         return html(
             f"""
 <details {'open' if open else ''}><summary><span style="font-size: 100%; font-weight: bold;">Legend</span></summary>
 <table>
 <tr style="background: none;">
 <td style="text-align: left;">{cls.DEFAULT.value} The default cohort for the category.</td>
-<td style="text-align: left;">{cls.GOOD.value} Within {limit:.2%} of the default cohort.</td>
+<td style="text-align: left;">{cls.GOOD.value} {good}</td>
 </tr>
 <tr style="background: none;">
-<td style="text-align: left;">{cls.WARNING_LOW.value} Within {2*limit:.2%} lower than the default cohort.</td>
+<td style="text-align: left;">{cls.WARNING_LOW.value} Within {twice_lower:.2%} lower than the default cohort.</td>
 <td style="text-align: left;">{cls.WARNING_HIGH.value} Within {2*limit:.2%} greater than the default cohort.</td>
 </tr>
 <tr style="background: none;">
-<td style="text-align: left;">{cls.CRITICAL_LOW.value} More than {2*limit:.2%} lower than the default cohort.</td>
+<td style="text-align: left;">{cls.CRITICAL_LOW.value} More than {twice_lower:.2%} lower than the default cohort.</td>
 <td style="text-align: left;">{cls.CRITICAL_HIGH.value} More than {2*limit:.2%} greater than the default cohort.</td>
 </tr>
 <tr style="background: none;">

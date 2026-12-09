@@ -102,6 +102,19 @@ class TestFairnessLegend:
         assert "Within 20.00%" in legend_str
         assert "fewer than 5 observations" in legend_str
 
+    def test_legend_lower_bands_match_the_icons(self):
+        icon = undertest.FairnessIcons.get_fairness_icon
+
+        legend = str(undertest.FairnessIcons.get_fairness_legend(limit=0.25))
+
+        # the icons change at ratios 1/1.25 = 0.8 and 1/1.5 = 0.667
+        assert icon(0.81, 0.25) == undertest.FairnessIcons.GOOD
+        assert icon(0.79, 0.25) == undertest.FairnessIcons.WARNING_LOW
+        assert icon(0.66, 0.25) == undertest.FairnessIcons.CRITICAL_LOW
+        assert "Within 25.00% greater or 20.00% lower than the default cohort." in legend
+        assert "Within 33.33% lower than the default cohort." in legend
+        assert "More than 33.33% lower than the default cohort." in legend
+
 
 class TestFairnessTableValidation:
     def test_fairness_table_raises_value_error_on_bad_inputs(self):
