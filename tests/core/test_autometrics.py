@@ -1,3 +1,4 @@
+from collections import defaultdict
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -40,6 +41,22 @@ class TestAutometrics:
         am = autometrics.AutomationManager()
         bar(1, 2, 3)
         assert am._call_history["bar"] != []
+
+    def test_exported_cohort_dict_loads_with_safe_load(self, tmp_path):
+        @autometrics.store_call_parameters(cohort_dict="cohort_dict")
+        def plot_cohorts(threshold: float, cohort_dict: dict):
+            pass
+
+        am = autometrics.AutomationManager()
+        with patch.object(am, "_call_history", defaultdict(list)), patch.object(
+            am, "automation_file_path", tmp_path / "automation.yml"
+        ):
+            # selection widgets give tuples
+            plot_cohorts(0.5, cohort_dict={"Age": ("10-20", "70+")})
+            am.telemetry_config()
+
+        loaded = yaml.safe_load((tmp_path / "automation.yml").read_text())
+        assert loaded["plot_cohorts"] == [{"options": {"threshold": 0.5}, "cohorts": {"Age": ["10-20", "70+"]}}]
 
     def test_extract_arguments(self):
         yaml_section = {
