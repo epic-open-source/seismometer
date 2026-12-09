@@ -1,0 +1,1 @@
+Fixed the confidence bands on the sensitivity, specificity and PPV threshold plots being drawn on a 0 to 100 threshold scale instead of 0 to 1 with pandas 3.
