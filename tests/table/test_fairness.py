@@ -140,6 +140,16 @@ class TestFairnessTableValidation:
         result: HTML = undertest.fairness_table(df, metric_fn, ["M1"], 0.25, cohort_dict, censor_threshold=10)
         assert "❔" in result.value or "--" in result.value
 
+    @patch.object(undertest.telemetry, "record_dataframe_metrics")
+    def test_fairness_table_does_not_record_censored_groups(self, mock_record):
+        df = pd.DataFrame({"group": ["A"] * 12 + ["B"] * 3})
+        metric_fn = MetricGenerator(["M1"], lambda x, names: {"M1": 1.0})
+
+        undertest.fairness_table(df, metric_fn, ["M1"], 0.25, {"group": ("A", "B")}, censor_threshold=10)
+
+        recorded = mock_record.call_args.args[0]
+        assert recorded["group"].tolist() == ["A"]
+
 
 class TestFairnessWrappers:
     def test_binary_metrics_fairness_table_runs(self, monkeypatch):

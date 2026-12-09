@@ -223,7 +223,10 @@ def fairness_table(
             lambda ratio: FairnessIcons.get_fairness_icon(ratio, fairness_ratio)
         )
 
-        _record_fairness_metrics(cohort_ratios, cohort_data, metric_list, cohort_column, attribute_info)
+        uncensored = cohort_data[COUNT] >= censor_threshold
+        _record_fairness_metrics(
+            cohort_ratios[uncensored], cohort_data[uncensored], metric_list, cohort_column, attribute_info
+        )
 
         cohort_icons[COUNT] = cohort_data[COUNT]
 
