@@ -34,7 +34,7 @@ class ConfigProvider:
         Configured in the primary config file
     data_dir : Optional[str | Path], optional
         Specifies the path to the data directory, by default None; it uses data_dir from the primary config file,
-        which is where data dictionaries are written/read.
+        which is where the prediction, event and metadata files are read from.
     template_notebook : Optional[object], optional
         Unused.
     definitions : Optional[dict], optional

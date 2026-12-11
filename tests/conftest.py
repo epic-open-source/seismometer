@@ -4,10 +4,14 @@ from pathlib import Path
 from typing import Generator
 from unittest.mock import MagicMock, Mock, patch
 
+import matplotlib
 from pytest import fixture
 
 from seismometer.core import autometrics
 from seismometer.data import telemetry
+
+# Tk, the default backend on Windows, fails at random when tests open many figures.
+matplotlib.use("Agg")
 
 TEST_ROOT = Path(__file__).parent
 

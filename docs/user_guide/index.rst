@@ -476,7 +476,7 @@ And the cohort is defined as:
        display_name: Age
 
 ``seismometer`` will create a new column ``Age``. During preprocessing, if any 
-values (e.g., ``'[0-10)'``) occur fewer than ``censor_min_count`` times, they 
+values (e.g., ``'[0-10)'``) occur ``censor_min_count`` times or fewer, they 
 are removed from the list of valid categories and replaced with ``NaN`` in the 
 ``Age`` column.
 
@@ -623,9 +623,9 @@ Example:
 
    cohort_hierarchies:
      - name: location_hierarchy
-       hierarchy: [location, department, specialty]
+       column_order: [location, department, specialty]
 
-The ``hierarchy`` field lists the cohort attributes in top-down order. These names should
+The ``column_order`` field lists the cohort attributes in top-down order. These names should
 match the ``source`` fields defined under ``cohorts``.
 
 How the UI changes
@@ -716,7 +716,7 @@ is not strictly required.
         definition: |
            The Score of the model.
       - name: ScoringTime
-        dtype: datetime
+        dtype: datetime64[ns]
         display_name: Prediction Time
         definition: |
            The time at which the prediction was made.
@@ -784,11 +784,11 @@ information on this option.
       # Limit the dataset early based on contextual fields (not model inputs)
       load_time_filters:
          - source: location
-            action: keep_top  # Keep most common locations for UI clarity
+           action: keep_top  # Keep most common locations for UI clarity
       # Define structured cohort selection logic using known organizational hierarchy
       cohort_hierarchies:
          - name: location_hierarchy
-            hierarchy:
+           column_order:
             - location
             - department
             - specialty
@@ -891,6 +891,7 @@ Then, follow the pattern of normal startup but specify your function in the :py:
 
 .. code-block:: python
 
+   import pandas as pd
    import seismometer as sm
 
    def custom_post_load_fn(config: sm.ConfigProvider, df: pd.DataFrame) -> pd.DataFrame:
@@ -899,9 +900,10 @@ Then, follow the pattern of normal startup but specify your function in the :py:
 
    def my_startup(config_path="."):
       config = sm.ConfigProvider(config_path)
-      loader = loader_factory(config, post_load_fn=custom_post_load_fn)
+      loader = sm.loader_factory(config, post_load_fn=custom_post_load_fn)
       sg = sm.Seismogram(config, loader)
       sg.load_data()
+      sm.initialize_otel_config(config)
 
 The benefit of this approach over manipulating the frame later is that the Seismogram can be considered frozen.
 Among other things, this means any Seismograph notebooks cells do not have a dependence on order and can be run multiple times.

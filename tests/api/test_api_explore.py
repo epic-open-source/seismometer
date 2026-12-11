@@ -358,6 +358,31 @@ class TestExploreModelEvaluation:
         assert isinstance(result, HTML)
         assert "rendered" in result.data
 
+    @patch("seismometer.api.plots.telemetry.record_dataframe_metrics")
+    @patch("seismometer.api.plots.pdh.get_model_scores")
+    @patch("seismometer.api.plots.plot.evaluation", return_value=SVG('<svg xmlns="http://www.w3.org/2000/svg"></svg>'))
+    @patch("seismometer.html.template.render_title_with_image", return_value=HTML("rendered"))
+    @patch("seismometer.data.filter.FilterRule.filter")
+    def test_model_evaluation_records_the_nearest_threshold(
+        self, mock_filter, mock_render, mock_plot, mock_scores, mock_record, fake_seismo
+    ):
+        df = fake_seismo.dataframe.copy()
+        df["event1_Value"] = [0, 1, 1, 0]
+        mock_filter.return_value = df
+        mock_scores.return_value = df
+
+        _model_evaluation(
+            df,
+            entity_keys=["entity"],
+            target_event="event1",
+            target="event1_Value",
+            score_col="score1",
+            thresholds=[0.29, 0.57],
+            censor_threshold=0,
+        )
+
+        assert mock_record.call_args.kwargs["filter_rule"].right == [29, 57]
+
 
 _mock_perf_df = pd.DataFrame({"metric": [1], "cohort": ["Group"], "Threshold": [0]})
 
@@ -512,6 +537,32 @@ class TestExploreCohortEvaluation:
         assert "rendered" in result.data
         mock_render.assert_called_once()
         mock_plot.assert_called_once()
+
+    @patch("seismometer.api.plots.telemetry.record_dataframe_metrics")
+    @patch("seismometer.html.template.render_title_with_image", return_value=HTML("rendered"))
+    @patch("seismometer.api.plots.plot.cohort_evaluation_vs_threshold", return_value="svg-object")
+    @patch("seismometer.api.plots.assert_valid_performance_metrics_df")
+    @patch("seismometer.api.plots.get_cohort_performance_data")
+    @patch("seismometer.api.plots.pdh.get_model_scores")
+    def test_plot_cohort_evaluation_records_the_nearest_threshold(
+        self, mock_get_scores, mock_get_perf, mock_assert_valid, mock_plot, mock_render, mock_record, fake_seismo
+    ):
+        mock_get_scores.return_value = fake_seismo.dataframe.copy()
+        mock_get_perf.return_value = _mock_perf_df
+
+        _plot_cohort_evaluation(
+            dataframe=_mock_perf_df,
+            entity_keys=["entity"],
+            target="event1_Value",
+            output="score1",
+            thresholds=[0.29, 0.57],
+            cohort_col="Cohort",
+            subgroups=["C1"],
+            censor_threshold=0,
+            threshold_col="Threshold",
+        )
+
+        assert mock_record.call_args.kwargs["filter_rule"].right == [29, 57]
 
 
 class TestExploreCohortHistograms:

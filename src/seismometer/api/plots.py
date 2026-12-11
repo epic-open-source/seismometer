@@ -437,7 +437,7 @@ def _plot_cohort_evaluation(
 
     # Log metrics using new API
     # Allow filtering by preconfigured thresholds if desired
-    threshold_values = [int(t * 100) for t in thresholds]
+    threshold_values = [round(t * 100) for t in thresholds]
     threshold_filter = FilterRule.isin("Threshold", threshold_values)
 
     # Use API to record performance metrics
@@ -598,7 +598,7 @@ def _model_evaluation(
     # The record_dataframe_metrics will automatically split metrics into log_all vs log_some
     # and apply the threshold filter only to log_some metrics
     params = {"target_column": target, "score_column": score_col}
-    threshold_values = [int(t * 100) for t in thresholds]
+    threshold_values = [round(t * 100) for t in thresholds]
     threshold_filter = FilterRule.isin("Threshold", threshold_values)
 
     telemetry.record_dataframe_metrics(
@@ -625,9 +625,9 @@ def _model_evaluation(
 @export
 def plot_trend_intervention_outcome() -> HTML:
     """
-    Plots two timeseries based on selectors; an outcome and then an intervention.
+    Plots two timeseries; an outcome and then an intervention.
 
-    Makes use of the cohort selectors as well intervention and outcome selectors for which data to use.
+    Uses the first configured cohort, outcome and intervention.
     Uses the configuration for comparison_time as the reference time for both plots.
     """
     sg = Seismogram()

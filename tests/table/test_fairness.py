@@ -102,6 +102,19 @@ class TestFairnessLegend:
         assert "Within 20.00%" in legend_str
         assert "fewer than 5 observations" in legend_str
 
+    def test_legend_lower_bands_match_the_icons(self):
+        icon = undertest.FairnessIcons.get_fairness_icon
+
+        legend = str(undertest.FairnessIcons.get_fairness_legend(limit=0.25))
+
+        # the icons change at ratios 1/1.25 = 0.8 and 1/1.5 = 0.667
+        assert icon(0.81, 0.25) == undertest.FairnessIcons.GOOD
+        assert icon(0.79, 0.25) == undertest.FairnessIcons.WARNING_LOW
+        assert icon(0.66, 0.25) == undertest.FairnessIcons.CRITICAL_LOW
+        assert "Within 25.00% greater or 20.00% lower than the default cohort." in legend
+        assert "Within 33.33% lower than the default cohort." in legend
+        assert "More than 33.33% lower than the default cohort." in legend
+
 
 class TestFairnessTableValidation:
     def test_fairness_table_raises_value_error_on_bad_inputs(self):
@@ -126,6 +139,16 @@ class TestFairnessTableValidation:
 
         result: HTML = undertest.fairness_table(df, metric_fn, ["M1"], 0.25, cohort_dict, censor_threshold=10)
         assert "❔" in result.value or "--" in result.value
+
+    @patch.object(undertest.telemetry, "record_dataframe_metrics")
+    def test_fairness_table_does_not_record_censored_groups(self, mock_record):
+        df = pd.DataFrame({"group": ["A"] * 12 + ["B"] * 3})
+        metric_fn = MetricGenerator(["M1"], lambda x, names: {"M1": 1.0})
+
+        undertest.fairness_table(df, metric_fn, ["M1"], 0.25, {"group": ("A", "B")}, censor_threshold=10)
+
+        recorded = mock_record.call_args.args[0]
+        assert recorded["group"].tolist() == ["A"]
 
 
 class TestFairnessWrappers:

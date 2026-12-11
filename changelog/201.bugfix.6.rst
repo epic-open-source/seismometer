@@ -1,0 +1,1 @@
+Fixed the fairness audit sending telemetry for cohorts it censors for having too few observations.

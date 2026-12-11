@@ -80,7 +80,6 @@ def likert_plot_figure(
     colors = get_balanced_colors(length=len(df.columns))
     text_colors = [get_contrasting_text_color(color) for color in colors]
     row_sums = df.sum(axis=1)
-    matplotlib.use("Agg")
     if len(df) == 0:
         raise ValueError("df is empty.")
     fig_height = len(df) * 1.5 + 1
