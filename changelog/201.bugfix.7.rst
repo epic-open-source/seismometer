@@ -1,1 +1,0 @@
-Fixed the metric automation file saved from a notebook failing to load when a plot's cohorts were picked with the selection widgets.

@@ -1,1 +1,0 @@
-Fixed text that looks like HTML, such as a ``<Unknown>`` cohort label, being hidden in the cohort summary tables and in the exploration widgets' error and plot code output.

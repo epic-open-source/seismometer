@@ -1,1 +1,0 @@
-Fixed thresholds such as 0.29 and 0.57 reading and recording the metrics of the threshold one below (28 and 56).
