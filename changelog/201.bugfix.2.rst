@@ -1,1 +1,0 @@
-Fixed windowed event merges failing with a ``TypeError`` with pandas 3 when the event values are ``True`` or ``False`` and an event is outside the window.

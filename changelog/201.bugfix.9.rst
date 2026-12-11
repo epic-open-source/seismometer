@@ -1,1 +1,0 @@
-Fixed Likert plots switching matplotlib to the non-interactive Agg backend, which stopped the notebook's own plots from showing.

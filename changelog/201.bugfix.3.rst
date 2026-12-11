@@ -1,1 +1,0 @@
-Fixed the fairness audit legend giving the wrong bounds for lower ratios: at the default 25% threshold, a ratio is flagged when it is 20% lower, and critical when it is 33.33% lower.
