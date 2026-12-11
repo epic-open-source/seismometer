@@ -3,7 +3,8 @@ Metric Collection
 =================
 
 Seismometer is already configured to export metrics to the OpenTelemetry collector, from where metrics can be exported
-to backends (like Prometheus and Grafana).
+to backends (like Prometheus and Grafana). Exporting needs the optional OpenTelemetry packages, installed with
+``pip install "seismometer[metrics]"``; without them, no metrics are exported.
 
 In the ``config.yml`` file, the ``otel_export:`` section configures where metrics should go.
 
@@ -13,7 +14,7 @@ In the ``config.yml`` file, the ``otel_export:`` section configures where metric
   otel_export:
     stdout: true
     hostname: otel-collector
-    ports: port1, port2, port3
+    ports: [port1, port2, port3]
     files: output/metrics.json
 
 There are four sets of values here: ``stdout`` determines whether the metrics should be printed out, ``files`` names the
@@ -165,13 +166,17 @@ To view the current call history:
 
 .. code-block:: python
 
-  sm.preview_automation()
+  from seismometer.core.autometrics import preview_automation
+
+  preview_automation()
 
 To do an export of the current call settings:
 
 .. code-block:: python
   
-  sm.telemetry_config()
+  from seismometer.core.autometrics import telemetry_config
+
+  telemetry_config()
 
 This will export to the path given in ``config.yml`` under ``other_info: automation_config:``.
 The parameter ``overwrite_existing`` specifies whether existing config will be overwritten if
@@ -182,7 +187,9 @@ automatic export based on the saved settings using
 
 .. code-block:: python
 
-  sm.export_automated_metrics()
+  from seismometer.core.autometrics import export_automated_metrics
+
+  export_automated_metrics()
 
 Here is an example script to run in any seismograph, which will read the metrics in
 ``metric-automation.yml`` (or appropriate other path) and export them automatically:
@@ -190,8 +197,10 @@ Here is an example script to run in any seismograph, which will read the metrics
 .. code-block:: python
 
   import seismometer as sm
+  from seismometer.core.autometrics import export_automated_metrics
+
   sm.run_startup(config_path='.') # load config
-  sm.export_automated_metrics()
+  export_automated_metrics()
 
 In the future, we aim for a smoother CLI to do the same thing; for now, this short Python
 script will suffice.

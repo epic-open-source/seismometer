@@ -1,3 +1,4 @@
+import html
 import os
 from functools import wraps
 from typing import Any, Callable, Literal, Optional
@@ -963,7 +964,10 @@ class ExplorationWidget(VBox):
         except Exception as e:
             import traceback
 
-            plot = HTML(f"<div><h3>Exception: <pre>{e}</pre> </h3><pre>{traceback.format_exc()}</pre></div>")
+            plot = HTML(
+                f"<div><h3>Exception: <pre>{html.escape(str(e))}</pre> </h3>"
+                f"<pre>{html.escape(traceback.format_exc())}</pre></div>"
+            )
         return plot
 
     def _on_plot_button_click(self, button=None):
@@ -1003,7 +1007,7 @@ class ExplorationWidget(VBox):
             return
 
         highlighted_code = HTML(
-            f"<span style='user-select: none;'>Plot code: </span><code>{self.current_plot_code}</code>"
+            f"<span style='user-select: none;'>Plot code: </span><code>{html.escape(self.current_plot_code)}</code>"
         )
         highlighted_code.add_class("jp-RenderedHTMLCommon")
         with self.code_output:

@@ -1,0 +1,1 @@
+Fixed the by-score cohort summary leaving out predictions with a score of exactly 0; the first score bin now starts just below 0, for example ``(-0.001, 0.2]``.

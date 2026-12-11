@@ -12,7 +12,7 @@ res = TEST_ROOT / "resources/html"
 
 INPUT_FRAME = pd.read_csv(res / "input_predictions.tsv", sep="\t", parse_dates=["PredictTime"], index_col=False)
 
-EXPECTED_CUTS = pd.cut(INPUT_FRAME["Score"], [0, 0.2, 1.0])
+EXPECTED_CUTS = pd.cut(INPUT_FRAME["Score"], [0, 0.2, 1.0], include_lowest=True)
 
 
 class Test_Template_Apis:

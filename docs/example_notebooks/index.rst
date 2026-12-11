@@ -3,7 +3,7 @@
 Example Notebooks
 =================
 
-Example notebooks and corresponding :ref:`notebook-config` are available at `Example Notebooks <https://github.com/epic-open-source/seismometer/tree/main/example-notebooks>`_.
+Example notebooks are available at `Example Notebooks <https://github.com/epic-open-source/seismometer/tree/main/example-notebooks>`_.
 
 Directory Structure
 -------------------
@@ -29,15 +29,18 @@ The following configuration files are required to be in the same directory as th
 Data
 ~~~~
 
-The first code cell in the notebook downloads the required data and data dictionary from 
+The first code cell in the notebook downloads the example data, data dictionary and configuration files from 
 `seismometer-data <https://github.com/epic-open-source/seismometer-data>`_
 repository and creates the following files in the notebook directory:
 
+- ``config.yml``,
+- ``usage_config.yml``,
+- ``data_dictionary.yml``,
 - ``data/predictions.parquet``,
 - ``data/events.parquet``,
-- ``dictionary.yml``.
+- ``data/metadata.json``.
 
-To use your own data, simply remove the first code cell and place your own data 
+To use your own data, remove the first code cell and add your own configuration files and data 
 following the schema mentioned above.
 
 .. nbgallery::

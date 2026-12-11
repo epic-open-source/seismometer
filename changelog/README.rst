@@ -1,5 +1,5 @@
 This directory contains changelog `fragments`; small per-fix or per-PR files **ReST**-formatted text that will 
-be added to ``CHANGES.rst`` by `towncrier <https://towncrier.readthedocs.io/en/latest/>`_.
+be added to ``docs/release_notes/index.rst`` by `towncrier <https://towncrier.readthedocs.io/en/latest/>`_.
 
 The result is a documentation page meant for **users**. With this focus in mind, describe the change in the user 
 experience over the internal implementation detail.

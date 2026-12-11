@@ -48,7 +48,7 @@ Metric Automation
 Metric automation can also be specified. A file with a name like
 ``metric-automation.yml`` (path specified in ``config.yml`` under ``other_info: automation_config:``)
 will contain information about a series of calls to run. Upon loading a seismograph, calling
-``sm.export_automated_metrics()`` will perform an export of all specified metrics.
+``export_automated_metrics()`` from ``seismometer.core.autometrics`` will perform an export of all specified metrics.
 
 Such a file looks like a list of plot functions and their arguments, i.e.
 
@@ -62,7 +62,7 @@ Such a file looks like a list of plot functions and their arguments, i.e.
         - '[10-20)'
         - '[20-50)'
         - '[50-70)'
-    options:
+      options:
         per_context: false
         score_column: Risk30DayReadmission
         target_column: Readmitted within 30 Days
@@ -77,7 +77,7 @@ Such a file looks like a list of plot functions and their arguments, i.e.
         - '[10-20)'
         - '[20-50)'
         - '[50-70)'
-    options:
+      options:
         event_column: Readmitted within 30 Days
         score_column: Risk30DayReadmission
         threshold: 0.1
@@ -86,4 +86,4 @@ The ``options`` section specifies function arguments besides cohorts,
 and the cohorts themselves are specified in the ``cohorts`` section.
 
 This is automatically loaded on startup; to export an automation file which
-will do exactly what your current run has done so far, call ``sm.telemetry_config()``.
+will do exactly what your current run has done so far, call ``telemetry_config()`` from ``seismometer.core.autometrics``.

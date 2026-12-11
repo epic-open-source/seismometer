@@ -1128,6 +1128,25 @@ class TestMergeWindowedEvent:
         actual = actual.sort_values(by=["Id", "CtxId", "PredictTime"]).reset_index(drop=True)
         pdt.assert_frame_equal(actual[expected.columns], expected, check_dtype=False)
 
+    def test_bool_values_outside_window_are_cleared(self):
+        # every prediction matches an event, so the value column is still bool when the window clears one
+        event_name = "TestEvent"
+        predictions = create_prediction_table([1, 2, 3], [1, 2, 3], [DEFAULT_PRED_TIME_STR] * 3)
+        event_times = pd.to_datetime(["2024-02-01 03:00:00", "2024-02-01 04:00:00", "2024-02-03 01:00:00"])
+        events = create_event_table(
+            [1, 2, 3], [1, 2, 3], event_name, event_times=event_times, event_values=[True, False, True]
+        )
+        expected = create_pred_event_frame(
+            event_name, [1.0, 0.0, 0.0], ["2024-02-01 03:00:00", "2024-02-01 04:00:00", None]
+        )
+
+        actual = undertest.merge_windowed_event(
+            predictions, "PredictTime", events, event_name, ["Id", "CtxId"], window_hrs=12
+        )
+
+        actual = actual.sort_values(by="Id").reset_index(drop=True)
+        pdt.assert_frame_equal(actual[expected.columns], expected, check_dtype=False)
+
 
 class TestMergeEventCounts:
     def test_merge_count_single_pk(self):

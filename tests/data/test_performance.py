@@ -261,6 +261,18 @@ class TestBinaryMetricGenerator:
         assert result == {"Accuracy": 0.8, "PPV": 0.5}
         mock_stats.assert_called_once_with(data, "TARGET", "SCORE", ["Accuracy", "PPV"])
 
+    @mock.patch.object(
+        undertest.BinaryClassifierMetricGenerator,
+        "calculate_binary_stats",
+        return_value=(pd.DataFrame({"Accuracy": [0.1, 0.2]}, index=[28, 29]), None),
+    )
+    def test_binary_metric_generation_picks_the_nearest_threshold(self, mock_stats):
+        # 0.29 * 100 is 28.999999999999996
+        metrics = undertest.BinaryClassifierMetricGenerator()
+        data = pd.DataFrame({"TARGET": [1], "SCORE": [0.5]})
+        result = metrics(data, ["Accuracy"], target_col="TARGET", score_col="SCORE", score_threshold=0.29)
+        assert result == {"Accuracy": 0.2}
+
     def test_calc_ci_maps_roc_values(self):
         metrics = undertest.BinaryClassifierMetricGenerator(rho=0.2)
         _, truth, output, _, _ = ci_testcase0()

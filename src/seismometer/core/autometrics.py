@@ -121,7 +121,9 @@ class AutomationManager(object, metaclass=Singleton):
         )
         for arg_name in auto_info.keys():
             argument_set.pop(arg_name, None)
-        self._call_history[fn_name].append({"options": _call_transform(argument_set), "cohorts": cohort_info})
+        self._call_history[fn_name].append(
+            {"options": _call_transform(argument_set), "cohorts": _call_transform(cohort_info)}
+        )
 
     def is_allowed_export_function(self, fn_name: str) -> bool:
         """Whether or not a function is an allowed export.
