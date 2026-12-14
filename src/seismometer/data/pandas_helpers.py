@@ -52,7 +52,7 @@ def merge_windowed_event(
     Imputation of no event to negative label - if no row in the events frame is present for the prediction keys, it is
     assumed to be a Negative label (default 0) but will not have an event time.
 
-    .. versionchanged:: NEXT_VERSION_PLACEHOLDER
+    .. versionchanged:: 0.6.0
        With sort, sorts copies of the predictions and events instead of the passed dataframes.
 
     Parameters

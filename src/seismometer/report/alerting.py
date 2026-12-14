@@ -91,7 +91,7 @@ class AlertConfigProvider:
         """
         Parses a single profile Alert.
 
-        .. versionchanged:: NEXT_VERSION_PLACEHOLDER
+        .. versionchanged:: 0.6.0
            Takes seismometer.data.profile.Alert instead of ydata-profiling's Alert.
 
         Parameters
