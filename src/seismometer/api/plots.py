@@ -1124,7 +1124,7 @@ def binary_classifier_metric_evaluation(
     """
     plots common model evaluation metrics
 
-    .. versionchanged:: NEXT_VERSION_PLACEHOLDER
+    .. versionchanged:: 0.6.0
        Changed return type from HTML to tuple[pd.DataFrame, HTML] to provide
        programmatic access to computed metrics alongside visualization.
 
