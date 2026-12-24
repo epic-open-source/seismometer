@@ -129,6 +129,7 @@ class Seismogram(object, metaclass=Singleton):
         logger.debug("Loading dataframe from dataloader.")
         self.dataframe = self.dataloader.load_data(predictions, events)
         self.dataframe = self._apply_load_time_filters(self.dataframe)
+        self._drop_metrics_without_data()
 
         self.create_cohorts()
         self._build_cohort_hierarchy_combinations()
@@ -372,6 +373,32 @@ class Seismogram(object, metaclass=Singleton):
             self.thresholds = [0.8, 0.5]
 
         self.modelname: str = self._metadata.get("modelname", "UNDEFINED MODEL")
+
+    def _drop_metrics_without_data(self) -> None:
+        """
+        Keeps only the configured metrics whose source column is in the loaded data.
+
+        Metric groups and types are rebuilt from the configuration so they only list the kept metrics; groups and
+        types left without any metric are removed.
+        """
+        missing = [source for source in self.config.metrics if source not in self.dataframe.columns]
+        if missing:
+            logger.warning(f"Source columns not found in data; dropping metrics: {', '.join(missing)}.")
+
+        self.metrics = {source: metric for source, metric in self.config.metrics.items() if source not in missing}
+        self.metric_groups = {
+            group: kept
+            for group, sources in self.config.metric_groups.items()
+            if (kept := [source for source in sources if source in self.metrics])
+        }
+        self.metric_types = {
+            metric_type: kept
+            for metric_type, sources in self.config.metric_types.items()
+            if (kept := [source for source in sources if source in self.metrics])
+        }
+        # The ordinal metric and group lookups are cached and depend on the metrics kept here.
+        self.get_ordinal_categorical_metrics.cache_clear()
+        self.get_ordinal_categorical_groups.cache_clear()
 
     def _apply_load_time_filters(self, df: pd.DataFrame) -> pd.DataFrame:
         """
