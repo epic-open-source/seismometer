@@ -1,0 +1,1 @@
+Dropped metrics whose source column is missing from the loaded data, so explore widgets no longer fail on them.
