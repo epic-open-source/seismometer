@@ -298,14 +298,14 @@ def calculate_bin_stats(
 
     # reduce
     y_true = y_true[keep]
-    y_pred = y_pred[keep].round(5)
+    y_pred = y_pred[keep].astype(float).round(5)
 
     n = len(y_true)
     total_positives = y_true.sum()
     total_negatives = n - total_positives
 
     if not keep_score_values:
-        y_pred = as_percentages(y_pred)
+        y_pred = as_percentages(y_pred).round(5)  # 0.29 * 100 falls just below 29
 
     fps, tps, thresholds = _bin_class_curve(y_true, y_pred)
 

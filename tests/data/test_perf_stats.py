@@ -304,6 +304,20 @@ def test_thresholds_are_rounded_correctly():
     assert np.allclose(np.diff(thresholds[::-1]), step, atol=1e-6)
 
 
+@pytest.mark.parametrize("dtype", ["float64", "float32"])
+@pytest.mark.parametrize("threshold_precision", [0, 1])
+def test_scores_equal_to_threshold_are_flagged(threshold_precision, dtype):
+    # One score on every threshold; 0.29 * 100 is 28.999999999999996
+    steps = 100 * 10**threshold_precision
+    y_prob = (np.arange(steps + 1) / steps).astype(dtype)
+    y_true = np.arange(steps + 1) % 2
+
+    stats = undertest.calculate_bin_stats(y_true, y_prob, threshold_precision=threshold_precision)
+
+    # Thresholds run from 100 down to 0, so each row flags one more score than the row above
+    assert (stats["TP"] + stats["FP"]).tolist() == list(range(1, steps + 2))
+
+
 def test_all_metrics_valid_with_high_threshold_precision():
     y_true = np.array([1, 1, 0, 0])
     y_prob = np.array([0.9, 0.7, 0.4, 0.2])
