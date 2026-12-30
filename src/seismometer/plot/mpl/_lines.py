@@ -176,8 +176,53 @@ def performance_metrics_plot(axis, sensitivity, specificity, ppv, thresholds) ->
     axis.set_ylabel("Metric")
 
 
-def roc_region_plot(axis, lower_x, lower_y, upper_x, upper_y) -> None:
-    """Plots an ROC confidence region bounded between the curves specified by (x1,y1) and (x2,y2)."""
+def _subsample_curve(xs, ys, max_points: Optional[int]) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Keeps at most ``max_points`` evenly spaced points of a curve, always including both endpoints.
+
+    Parameters
+    ----------
+    xs : array-like
+        The x coordinates of the curve.
+    ys : array-like
+        The y coordinates of the curve.
+    max_points : Optional[int]
+        The maximum number of points to keep; None keeps every point.
+
+    Returns
+    -------
+    tuple[np.ndarray, np.ndarray]
+        The x and y coordinates of the kept points, in their original order.
+    """
+    xs, ys = np.asarray(xs), np.asarray(ys)
+    if max_points is None or len(xs) <= max_points:
+        return xs, ys
+    idx = np.unique(np.linspace(0, len(xs) - 1, max(max_points, 2)).round().astype(int))
+    return xs[idx], ys[idx]
+
+
+def roc_region_plot(axis, lower_x, lower_y, upper_x, upper_y, max_points: Optional[int] = 2000) -> None:
+    """
+    Plots an ROC confidence region bounded between the curves specified by (x1,y1) and (x2,y2).
+
+    Parameters
+    ----------
+    axis : plt.Axes
+        The matplotlib axis to draw on.
+    lower_x : array-like
+        The false positive rates of the lower boundary.
+    lower_y : array-like
+        The true positive rates of the lower boundary.
+    upper_x : array-like
+        The false positive rates of the upper boundary.
+    upper_y : array-like
+        The true positive rates of the upper boundary.
+    max_points : Optional[int], optional
+        The maximum number of points drawn per boundary, by default 2000, so the size of the plot does not grow
+        with the number of distinct scores. None draws every point.
+    """
+    lower_x, lower_y = _subsample_curve(lower_x, lower_y, max_points)
+    upper_x, upper_y = _subsample_curve(upper_x, upper_y, max_points)
 
     region_xs = np.concatenate([lower_x, [1], upper_x[::-1], [0]])
     region_ys = np.concatenate([lower_y, [1], upper_y[::-1], [0]])

@@ -1,0 +1,1 @@
+Limited the ROC confidence region in `ExploreModelEvaluation` to 2,000 points per boundary, so the plot no longer grows with the number of distinct scores and stays within notebook output limits.
