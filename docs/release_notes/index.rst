@@ -9,6 +9,23 @@ Breaking changes may occur between minor versions prior to the v1 release; after
 
 .. towncrier release notes start
 
+0.6.1
+-----
+
+Bugfixes
+~~~~~~~~
+
+- Dropped metrics whose source column is missing from the loaded data, so explore widgets no longer fail on them. (`#162 <https://github.com/epic-open-source/seismometer/issues/162>`__)
+- Limited the ROC confidence region in ``ExploreModelEvaluation`` to 2,000 points per boundary, so the plot no longer grows with the number of distinct scores and stays within notebook output limits. (`#193 <https://github.com/epic-open-source/seismometer/issues/193>`__)
+- Fixed performance metrics leaving out scores that were exactly equal to a threshold, such as 0.29 at a threshold of 29. (`#205 <https://github.com/epic-open-source/seismometer/issues/205>`__)
+
+
+Security
+~~~~~~~~
+
+- Removed the upper limit on ``pyarrow``, so seismometer can be installed with pyarrow 26 and later, which fix CVE-2026-111497. (`#207 <https://github.com/epic-open-source/seismometer/issues/207>`__)
+
+
 0.6.0
 -----
 
