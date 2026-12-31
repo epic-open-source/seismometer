@@ -1,0 +1,1 @@
+Removed the upper limit on ``pyarrow``, so seismometer can be installed with pyarrow 26 and later, which fix CVE-2026-111497.
